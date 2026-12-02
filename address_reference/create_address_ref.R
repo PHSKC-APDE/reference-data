@@ -272,12 +272,11 @@ if (recode_hmis_addresses) {
     ans
   })
   ads <- data.table::rbindlist(ads, fill = T)
-  ads <- ads[,c('Match_addr', 'Addr_type', 'AddNum', 'StName', 'StType', 'City', 'Postal', c('X', 'Y'))]
-  ads$geo_add1_raw <- paste(ads$AddNum, ads$StName, ads$StType, sep=" ")
+  ads <- ads[,c('Match_addr', 'Addr_type', 'StAddr', 'City', 'Postal', c('X', 'Y'))]
   setnames(
     ads,
-    c("City", "Postal"),
-    c("geo_city_raw", "geo_zip_raw")
+    c("StAddr", "City", "Postal"),
+    c("geo_add1_raw", "geo_city_raw", "geo_zip_raw")
   )
   ads <- ads[, `:=` (
     geo_add2_raw = NA,
@@ -287,6 +286,7 @@ if (recode_hmis_addresses) {
   ads <- ads[, c("geo_add1_raw", "geo_add2_raw", "geo_add3_raw", "geo_city_raw", "geo_zip_raw", "geo_state_raw")]
   uped = submit_ads_for_cleaning(ads, con = db_hhsaw)
   # Code to delay and wait for geocoder process to finish
+  iter <- 0
   while(is.na(check_status(uped$timestamp[1], con = db_hhsaw)$address_geocode) && iter < 10){
     Sys.sleep(7 * 60)
     print(paste('complete waiting period:', iter))
